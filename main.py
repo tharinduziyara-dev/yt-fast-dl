@@ -16,11 +16,11 @@ app.add_middleware(
 )
 
 INVIDIOUS_INSTANCES = [
-    "https://nadeko.net",
-    "https://nerdvpn.de",
-    "https://f5.si",
-    "https://artemislena.eu",
-    "https://privacyredirect.com"
+    "https://" + "nadeko.net",
+    "https://" + "nerdvpn.de",
+    "https://" + "f5.si",
+    "https://" + "tux.pizza",
+    "https://" + "artemislena.eu"
 ]
 
 def extract_video_id(url: str):
@@ -37,15 +37,15 @@ def home():
 def get_info(url: str):
     try:
         video_id = extract_video_id(url)
-        clean_url = f"https://youtube.com{video_id}"
-        oembed_url = f"https://youtube.com{urllib.parse.quote(clean_url)}&format=json"
+        yt_watch = "https://" + "https://youtube.com" + video_id
+        oembed_url = "https://" + "https://youtube.com" + urllib.parse.quote(yt_watch) + "&format=json"
         
         req = urllib.request.Request(oembed_url, headers={'User-Agent': 'Mozilla/5.0'})
         with urllib.request.urlopen(req, timeout=8) as response:
             data = json.loads(response.read().decode())
             return {
                 "title": data.get("title", "YouTube Video"),
-                "thumbnail": f"https://ytimg.com{video_id}/hqdefault.jpg",
+                "thumbnail": "https://" + "https://ytimg.com" + video_id + "/hqdefault.jpg",
                 "duration": "HD Ready"
             }
     except Exception as e:
@@ -59,7 +59,7 @@ def download(url: str, format: str = "mp4"):
         
         for instance in INVIDIOUS_INSTANCES:
             try:
-                api_url = f"{instance}/api/v1/videos/{video_id}"
+                api_url = instance + "/api/v1/videos/" + video_id
                 req = urllib.request.Request(api_url, headers=headers)
                 with urllib.request.urlopen(req, timeout=8) as response:
                     if response.status == 200:
@@ -79,6 +79,7 @@ def download(url: str, format: str = "mp4"):
             except Exception:
                 continue
                 
-        return RedirectResponse(url=f"https://cobalt.tools{urllib.parse.quote(url)}")
+        fallback_url = "https://" + "cobalt.tools/#" + urllib.parse.quote(url)
+        return RedirectResponse(url=fallback_url)
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
