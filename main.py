@@ -19,8 +19,8 @@ INVIDIOUS_INSTANCES = [
     "https://nadeko.net",
     "https://nerdvpn.de",
     "https://f5.si",
-    "https://artemislena.eu",
-    "https://privacyredirect.com"
+    "https://tux.pizza",
+    "https://artemislena.eu"
 ]
 
 def extract_video_id(url: str):
@@ -79,7 +79,6 @@ def download(url: str, format: str = "mp4"):
             except Exception:
                 continue
                 
-        # Fallback if all instances are busy: redirect to Cobalt web downloader
         return RedirectResponse(url=f"https://cobalt.tools{urllib.parse.quote(url)}")
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
