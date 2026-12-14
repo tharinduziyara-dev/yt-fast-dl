@@ -19,8 +19,8 @@ INVIDIOUS_INSTANCES = [
     "https://nadeko.net",
     "https://nerdvpn.de",
     "https://f5.si",
-    "https://tux.pizza",
-    "https://artemislena.eu"
+    "https://artemislena.eu",
+    "https://privacyredirect.com"
 ]
 
 def extract_video_id(url: str):
