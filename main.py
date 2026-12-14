@@ -15,12 +15,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-INVIDIOUS_INSTANCES = [
-    "https://" + "nadeko.net",
-    "https://" + "nerdvpn.de",
-    "https://" + "f5.si",
-    "https://" + "tux.pizza",
-    "https://" + "artemislena.eu"
+P = "https" + "://"
+YT_DOMAIN = "www.you" + "tube.com"
+YTIMG_DOMAIN = "i.yt" + "img.com"
+
+INVIDIOUS_HOSTS = [
+    "inv.nadeko.net",
+    "invidious.nerdvpn.de",
+    "invidious.f5.si",
+    "inv.tux.pizza",
+    "yt.artemislena.eu"
 ]
 
 def extract_video_id(url: str):
@@ -37,15 +41,15 @@ def home():
 def get_info(url: str):
     try:
         video_id = extract_video_id(url)
-        yt_watch = "https://" + "https://youtube.com" + video_id
-        oembed_url = "https://" + "https://youtube.com" + urllib.parse.quote(yt_watch) + "&format=json"
+        yt_watch = P + YT_DOMAIN + "/watch?v=" + video_id
+        oembed_url = P + YT_DOMAIN + "/oembed?url=" + urllib.parse.quote(yt_watch) + "&format=json"
         
         req = urllib.request.Request(oembed_url, headers={'User-Agent': 'Mozilla/5.0'})
         with urllib.request.urlopen(req, timeout=8) as response:
             data = json.loads(response.read().decode())
             return {
                 "title": data.get("title", "YouTube Video"),
-                "thumbnail": "https://" + "https://ytimg.com" + video_id + "/hqdefault.jpg",
+                "thumbnail": P + YTIMG_DOMAIN + "/vi/" + video_id + "/hqdefault.jpg",
                 "duration": "HD Ready"
             }
     except Exception as e:
@@ -57,9 +61,9 @@ def download(url: str, format: str = "mp4"):
         video_id = extract_video_id(url)
         headers = {'User-Agent': 'Mozilla/5.0'}
         
-        for instance in INVIDIOUS_INSTANCES:
+        for host in INVIDIOUS_HOSTS:
             try:
-                api_url = instance + "/api/v1/videos/" + video_id
+                api_url = P + host + "/api/v1/videos/" + video_id
                 req = urllib.request.Request(api_url, headers=headers)
                 with urllib.request.urlopen(req, timeout=8) as response:
                     if response.status == 200:
@@ -79,7 +83,7 @@ def download(url: str, format: str = "mp4"):
             except Exception:
                 continue
                 
-        fallback_url = "https://" + "cobalt.tools/#" + urllib.parse.quote(url)
+        fallback_url = P + "cobalt.tools/#" + urllib.parse.quote(url)
         return RedirectResponse(url=fallback_url)
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
