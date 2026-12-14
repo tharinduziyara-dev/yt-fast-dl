@@ -12,14 +12,23 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+YDL_BASE_OPTS = {
+    'quiet': True,
+    'no_warnings': True,
+    'extractor_args': {
+        'youtube': {
+            'player_client': ['android', 'ios']
+        }
+    },
+}
+
 @app.get("/")
 def home():
     return {"status": "Super Fast Server is Running!"}
 
 @app.get("/info")
 def get_info(url: str):
-    ydl_opts = {'quiet': True, 'no_warnings': True}
-    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+    with yt_dlp.YoutubeDL(YDL_BASE_OPTS) as ydl:
         try:
             info = ydl.extract_info(url, download=False)
             return {
@@ -32,11 +41,11 @@ def get_info(url: str):
 
 @app.get("/download")
 def download(url: str, format: str = "mp4"):
-    ydl_opts = {
+    opts = {
+        **YDL_BASE_OPTS,
         'format': 'best[ext=mp4]/best' if format == 'mp4' else 'bestaudio[ext=m4a]/bestaudio',
-        'quiet': True
     }
-    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+    with yt_dlp.YoutubeDL(opts) as ydl:
         try:
             info = ydl.extract_info(url, download=False)
             direct_url = info['url']
